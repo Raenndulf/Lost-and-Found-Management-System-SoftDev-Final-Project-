@@ -9,7 +9,7 @@
 | Course | CS 26 – Software Development |
 | Python version | 3.12 |
 | SQLite version | 3.45.1 |
-| GUI toolkit | PyQt5 — |
+| GUI toolkit | PyQt5 |
 | Base project | Exam 2 console program (lists, tuples, dictionaries, JSON file) |
 
 ---
