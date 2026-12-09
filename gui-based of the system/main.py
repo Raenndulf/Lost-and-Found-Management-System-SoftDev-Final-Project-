@@ -1,0 +1,25 @@
+"""main.py - starts the application and connects the layers."""
+import os
+import sys
+
+from PyQt5.QtWidgets import QApplication
+
+from database import ItemRepository
+from updated_gui import MainWindow
+from item_manager import ItemManager
+
+
+def main():
+    db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "lost_and_found.db")
+    app = QApplication(sys.argv)
+    repository = ItemRepository(db_path)
+    manager = ItemManager(repository)
+    window = MainWindow(manager)
+    window.show()
+    app.aboutToQuit.connect(repository.close)
+    sys.exit(app.exec_())
+
+
+if __name__ == "__main__":
+    main()
