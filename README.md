@@ -492,5 +492,3 @@ The **Find Match** button suggests open reports of the opposite type that share 
 ### Acknowledgement
 
 I used Claude (an AI assistant by Anthropic) to help build the program structure and draft this document, and I ran and reviewed the code and tests myself to make sure I understand the design. This disclosure follows my institution's academic-integrity policy.
-
-I used Claude (an AI assistant by Anthropic) to help build the program structure and draft this document, and I ran and reviewed the code and tests myself to make sure I understand the design. This disclosure follows my institution's academic-integrity policy.
