@@ -58,9 +58,7 @@ Exam 2 was a console program that stored dictionaries in a JSON file. Exam 3 kee
 | FR6 | Delete a record after confirmation | Completed |
 | FR7 | Keep records after the program closes | Completed |
 | FR8 | Show a status-history view in the GUI | Completed (View History button) |
-| FR9 | Import the old Exam 2 JSON records | *Not yet implemented* |
-| FR10 | User login, image upload, match notifications | *Not yet implemented* (future enhancement) |
-| FR11 | Edit details; follow status rules (Lost → Found or Claimed, Found → Claimed, Claimed is final); require claim details; keep history of deleted items | Completed |
+| FR9 | Edit details; follow status rules (Lost → Found or Claimed, Found → Claimed, Claimed is final); require claim details; keep history of deleted items | Completed |
 
 ### 2.6 Project structure
 
