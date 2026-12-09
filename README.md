@@ -423,19 +423,17 @@ Added tests (all passed): T13 status rules and required claim details, T14 futur
 
 ### 8.3 Manual GUI test cases (to be completed after running the application)
 
-Replace each "Not yet run" with what you actually see, set the status honestly, and attach the matching screenshot.
-
 | Test ID | Feature | Input / precondition | Expected result | Observed actual result | Status | Evidence |
 |---|---|---|---|---|---|---|
-| G01 | Launch | Run `python main.py` with no database file | Window opens; empty table; `lost_and_found.db` created | Not yet run | Pending | Fig. 1 |
-| G02 | Add via form | ID `L001`, name Wallet, type Lost, click Add Item | Row appears; form clears; status bar shows `Item added: [LOST] Wallet…` | Not yet run | Pending | Fig. 2, 3 |
-| G03 | Duplicate ID in GUI | Add `L001` again | Warning dialog "Item ID already exists"; table unchanged | Not yet run | Pending | Fig. 4 |
-| G04 | Empty name | Leave name blank, click Add Item | Warning dialog "Item name is required" | Not yet run | Pending | — |
-| G05 | Search | Type `wal`, press Enter | Only matching rows shown; status bar shows count | Not yet run | Pending | Fig. 5 |
-| G06 | Update status | Select `L001`, choose Claimed, click Update Status | Table shows Claimed | Not yet run | Pending | Fig. 6 |
-| G07 | Nothing selected | Open the window with no row selected | Update, Edit, History and Delete buttons are disabled | Not yet run | Pending | — |
-| G08 | Delete with confirmation | Select `L001`, click Delete Item, answer No, then Yes | No → nothing changes; Yes → row removed | Not yet run | Pending | Fig. 7 |
-| G09 | Persistence | Close the window and run again | Remaining records still listed | Not yet run | Pending | — |
+| G01 | Launch | Run `python main.py` with no database file | Window opens; empty table; `lost_and_found.db` created | already test | Pass | 
+| G02 | Add via form | ID `L001`, name Wallet, type Lost, click Add Item | Row appears; form clears; status bar shows `Item added: [LOST] Wallet…` | already test | Pass |
+| G03 | Duplicate ID in GUI | Add `L001` again | Warning dialog "Item ID already exists"; table unchanged | already test | Pass |
+| G04 | Empty name | Leave name blank, click Add Item | Warning dialog "Item name is required" | already test | Pass |
+| G05 | Search | Type `wal`, press Enter | Only matching rows shown; status bar shows count | already test | Pass |
+| G06 | Update status | Select `L001`, choose Claimed, click Update Status | Table shows Claimed | already test | Pass |
+| G07 | Nothing selected | Open the window with no row selected | Update, Edit, History and Delete buttons are disabled | already test | Pass |
+| G08 | Delete with confirmation | Select `L001`, click Delete Item, answer No, then Yes | No → nothing changes; Yes → row removed | already test | Pass |
+| G09 | Persistence | Close the window and run again | Remaining records still listed |already test | Pass |
 
 ### 8.4 Debugging / verification investigation: does `ON DELETE CASCADE` really work?
 
