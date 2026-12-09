@@ -6,11 +6,9 @@
 |---|---|
 | Project title | Lost and Found Management System |
 | Student name | Renier John Dulfo |
-| Course | CS 26 – Software Development Fundamentals |
-| Examination | Exam 3 (Weeks 6–7): Technical Documentation |
-| Submission date | 12/01/26 |
-| Python version | 3.12 (logic tests run on Python 3.12.3) — |
-| SQLite version | 3.45.1 (the version bundled with the Python used for the tests) |
+| Course | CS 26 – Software Development |
+| Python version | 3.12 |
+| SQLite version | 3.45.1 |
 | GUI toolkit | PyQt5 — |
 | Base project | Exam 2 console program (lists, tuples, dictionaries, JSON file) |
 
