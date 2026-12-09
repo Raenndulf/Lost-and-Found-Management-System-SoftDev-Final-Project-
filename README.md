@@ -51,15 +51,16 @@ Exam 2 was a console program that stored dictionaries in a JSON file. Exam 3 kee
 | ID | Requirement | Status |
 |---|---|---|
 | FR1 | Add a Lost or Found report with ID, name, description, location, date | Completed |
-| FR2 | Reject missing ID/name, bad dates, invalid statuses and duplicate IDs (case-insensitive) | Completed |
+| FR2 | Auto-number a blank ID; reject a missing name, bad or future dates, invalid statuses and duplicate IDs (case-insensitive) | Completed |
 | FR3 | View all records in a table | Completed |
-| FR4 | Search by item name (partial, case-insensitive) | Completed |
+| FR4 | Search by ID, name, description or location (partial, case-insensitive) | Completed |
 | FR5 | Update an item's status and log the change | Completed |
 | FR6 | Delete a record after confirmation | Completed |
 | FR7 | Keep records after the program closes | Completed |
-| FR8 | Show a status-history view in the GUI | *Not yet implemented* (history is stored and tested, but only readable through code) |
+| FR8 | Show a status-history view in the GUI | Completed (View History button) |
 | FR9 | Import the old Exam 2 JSON records | *Not yet implemented* |
 | FR10 | User login, image upload, match notifications | *Not yet implemented* (future enhancement) |
+| FR11 | Edit details; follow status rules (Lost → Found or Claimed, Found → Claimed, Claimed is final); require claim details; keep history of deleted items | Completed |
 
 ### 2.6 Project structure
 
@@ -70,6 +71,7 @@ lost_and_found_app/
 ├── item_manager.py    # business logic between GUI and database
 ├── database.py        # ItemRepository: schema + all SQL
 ├── models.py          # Item, LostItem, FoundItem, validation
+├── fk_check.py        # foreign key check (section 8.4)
 ├── test_logic.py      # automated tests for models + database
 ├── lost_and_found.db  # created automatically on first run
 └── screenshots/       # evidence images for the PDF
@@ -227,6 +229,8 @@ CREATE TABLE IF NOT EXISTS status_history (
 );
 ```
 
+A third table, `deleted_items` (`item_id`, `name`, `history`, `deleted_at`), keeps a record of deletions, and `status_history` has a `note` column for claim details.
+
 **`items`**
 
 | Column | Type | Constraint | Purpose |
@@ -309,7 +313,7 @@ The application has **one main window** (`MainWindow`, a `QMainWindow`) so every
 | New Report (form) | `QLineEdit` ×4 (ID, name, description, location), `QDateEdit` with calendar popup, `QComboBox` (Lost/Found), `QPushButton` Add Item, Clear Form | Create records |
 | Selected Record | `QLabel`, `QComboBox` of statuses, `QPushButton` Update Status, Delete Item | Update or delete the highlighted row |
 | Search bar | `QLineEdit`, `QPushButton` Search, Show All | Read/filter records |
-| Records table | `QTableWidget`, 7 columns, read-only, whole-row single selection | Display data |
+| Records tables | `QTabWidget` with two tabs (Active Reports, Claimed Items), each a `QTableWidget`, 7 columns, read-only, whole-row single selection | Display data |
 | Status bar | `QStatusBar` | One-line feedback after each action |
 
 **Layout.** Group boxes and `QFormLayout`, `QHBoxLayout` and `QVBoxLayout` are nested instead of using fixed coordinates, so the window can be resized.
@@ -395,8 +399,8 @@ Screenshots are stored in `screenshots/` and compiled into `CS26_Exam3_Dulfo.pdf
 
 ### 8.1 How the tests were run
 
-* **T01–T12** are automated unit tests in `test_logic.py`. They use a temporary SQLite file, so they exercise the real classes and real SQL without needing the GUI. Command: `python test_logic.py`. Observed output: **`Ran 12 tests in 0.067s` / `OK`** (Python 3.12.3, SQLite 3.45.1).
-* **G01–G06** are manual tests of the PyQt window. They must be run on a desktop and recorded with screenshots, because a GUI cannot be driven from a text-only environment. Their actual results are left blank until they are run.
+* **T01–T12** are automated unit tests in `test_logic.py`. They use a temporary SQLite file, so they exercise the real classes and real SQL without needing the GUI. Command: `python test_logic.py`. Observed output: **`Ran 18 tests` / `OK`** (Python 3.12.3, SQLite 3.45.1).
+* **G01–G09** are manual tests of the PyQt window. They must be run on a desktop and recorded with screenshots, because a GUI cannot be driven from a text-only environment. Their actual results are left blank until they are run.
 
 ### 8.2 Automated test cases (logic, OOP and SQLite)
 
@@ -415,6 +419,8 @@ Screenshots are stored in `screenshots/` and compiled into `CS26_Exam3_Dulfo.pdf
 | T11 | Parameterized SQL | Name `x'); DROP TABLE items;--` | Stored as plain text; table intact | Name stored exactly; 1 row; table intact | Pass | Fig. 8 |
 | T12 | Polymorphism / abstract class | Compare `LostItem` and `FoundItem` methods; instantiate `Item` | Different text from each subclass; `Item(...)` raises `TypeError` | Texts differed; `TypeError` raised | Pass | Fig. 8 |
 
+Added tests (all passed): T13 status rules and required claim details, T14 future date rejected, T15 auto ID not reused after delete, T16 edit and wider search, T17 history kept after delete, T18 matching Lost and Found reports and claiming both.
+
 ### 8.3 Manual GUI test cases (to be completed after running the application)
 
 Replace each "Not yet run" with what you actually see, set the status honestly, and attach the matching screenshot.
@@ -427,7 +433,7 @@ Replace each "Not yet run" with what you actually see, set the status honestly, 
 | G04 | Empty name | Leave name blank, click Add Item | Warning dialog "Item name is required" | Not yet run | Pending | — |
 | G05 | Search | Type `wal`, press Enter | Only matching rows shown; status bar shows count | Not yet run | Pending | Fig. 5 |
 | G06 | Update status | Select `L001`, choose Claimed, click Update Status | Table shows Claimed | Not yet run | Pending | Fig. 6 |
-| G07 | Update with nothing selected | Click Update Status with no row selected | Warning "Select a record in the table first." | Not yet run | Pending | — |
+| G07 | Nothing selected | Open the window with no row selected | Update, Edit, History and Delete buttons are disabled | Not yet run | Pending | — |
 | G08 | Delete with confirmation | Select `L001`, click Delete Item, answer No, then Yes | No → nothing changes; Yes → row removed | Not yet run | Pending | Fig. 7 |
 | G09 | Persistence | Close the window and run again | Remaining records still listed | Not yet run | Pending | — |
 
@@ -464,8 +470,8 @@ foreign_keys=ON: history rows left after deleting the item = 0
 
 ### 9.2 Limitations
 
-* The status history is not shown in the GUI.
-* Search matches item names only, not description or location.
+* Deleted records are kept in the database but not shown in the GUI.
+* A status set to Claimed by mistake cannot be undone in the GUI.
 * Python properties do not make attributes truly private.
 * There is a single-user, single-window design with no login.
 * Old Exam 2 JSON records are not imported.
@@ -473,7 +479,9 @@ foreign_keys=ON: history rows left after deleting the item = 0
 
 ### 9.3 Future enhancements (not yet implemented)
 
-History tab, search by location and description, JSON import, user login, image uploads, and match notifications.
+Deleted-records view, JSON import, user login, image uploads, and match notifications.
+
+The **Find Match** button suggests open reports of the opposite type that share a name word or location; staff confirm the match, and both are marked Claimed in one transaction.
 
 ---
 
@@ -486,6 +494,7 @@ History tab, search by location and description, JSON import, user login, image 
 * Own previous work: *Lost and Found Management System*, CS 26 Exam 2.
 
 ### Acknowledgement
+
 I used Claude (an AI assistant by Anthropic) to help build the program structure and draft this document, and I ran and reviewed the code and tests myself to make sure I understand the design. This disclosure follows my institution's academic-integrity policy.
 
 I used Claude (an AI assistant by Anthropic) to help build the program structure and draft this document, and I ran and reviewed the code and tests myself to make sure I understand the design. This disclosure follows my institution's academic-integrity policy.
